@@ -1,0 +1,189 @@
+
+# -----------------------------------------------------------------
+# TECHNICAL SPECIFICATION: 3D Accident Reconstruction App
+# VERSION: 1.0
+# DATE: 2025-11-11
+# -----------------------------------------------------------------
+
+project:
+  name: 3D Accident Reconstruction App
+  description: A mobile and web application for users to document accident scenes by uploading photos, which are then used to generate a 3D model of the incident.
+
+platforms:
+  - Web
+  - Android
+
+user_roles:
+  - role: User
+    description: The standard user. Can be created only by an Admin. Can log in, upload photos of an accident, view their accident history, and see the generated 3D models.
+  - role: Admin
+    description: A privileged user. Can create, view, and manage all 'User' accounts. Has access to a dashboard to see all accidents submitted to the system.
+
+# -----------------------------------------------------------------
+# CORE FEATURES
+# -----------------------------------------------------------------
+features:
+  - id: F-01
+    name: Authentication
+    description: Users must log in via Google Sign-In.
+    specs:
+      - "Authentication will be managed by Firebase Authentication."
+      - "Users can only log in IF their Google email address has been pre-registered by an Admin (see F-02)."
+      - "If a user signs in with Google and is NOT on the Admin's 'pre-registered' list, the login shall fail with an 'Unauthorized' message."
+
+  - id: F-02
+    name: Admin User Creation
+    description: An Admin must create users before they can log in.
+    specs:
+      - "Admins will have a special UI (web-only) to 'Create New User'."
+      - "To create a user, the Admin enters the new user's email address and their default language."
+      - "This action adds the user's email to a 'preRegisteredUsers' collection in Firestore."
+      - "This does NOT create a password; it only whitelists the user's Google account email."
+
+  - id: F-03
+    name: Accident Reporting
+    description: Users can create a new accident report.
+    specs:
+      - "Users can upload multiple photos (e.g., 5-20) of a car crash from their device."
+      - "Photos will be uploaded directly to Firebase Storage."
+      - "The report will be associated with the user's unique ID."
+
+  - id: F-04
+    name: 3D Model Generation (Photogrammetry)
+    description: The system must create a 3D model from the uploaded photos.
+    specs:
+      - "When photos are successfully uploaded, a Firebase Cloud Function will trigger."
+      - "This function will send the URLs of the photos to a third-party photogrammetry API (e.g., Meshy.ai, Autodesk ReCap)."
+      - "The API will process the images and return a link to a 3D model file (e.g., .glb, .obj)."
+      - "The Cloud Function will save this 3D model URL back to the corresponding 'accident' document in Firestore."
+
+  - id: F-05
+    name: Accident Viewing
+    description: Users can view their past accident reports and 3D models.
+    specs:
+      - "A user's dashboard will list all their submitted accidents, sorted by date."
+      - "Each entry will show the date, reference ID, and 2D photos."
+      - "Clicking an entry will open a detail page with a 3D model viewer (e.g., using Flutter's `model_viewer_plus` package) to display the .glb file."
+
+  - id: F-06
+    name: Map Pinpointing
+    description: Users must specify the location of the accident on a map.
+    specs:
+      - "When creating a report, the user will be shown a map (Google Maps or OpenStreetMap via `flutter_map`)."
+      - "The user will tap the map to drop a pin at the accident location."
+      - "The system will save the 'latitude' and 'longitude' coordinates of the pin."
+
+  - id: F-07
+    name: Internationalization (i18n)
+    description: The app must support multiple languages.
+    specs:
+      - "The app UI must be translatable. All text strings will be handled via Flutter's i18n capabilities (.arb files)."
+      - "Supported languages: Spanish (es), Portuguese (pt), French (fr), English (en)."
+      - "A user's preferred language is set by the Admin during creation and saved in the user's profile."
+      - "The app will automatically load the correct language based on this user profile setting."
+
+  - id: F-08
+    name: Accident Referencing
+    description: Accidents must be clearly identifiable.
+    specs:
+      - "Each accident document in Firestore will automatically have a unique Document ID (e.g., 'aKj28sHjLpQ4fJvBf8G'). This will serve as the primary sequence/reference number."
+      - "Each accident will store two timestamps: 'createdAt' (automatic server timestamp) and 'accidentDate' (a date selected by the user from a calendar)."
+
+# -----------------------------------------------------------------
+# TECHNICAL STACK
+# -----------------------------------------------------------------
+tech_stack:
+  - name: Frontend
+    technology: Flutter
+    purpose: Single codebase for Android and Web.
+  - name: Backend (BaaS)
+    technology: Firebase
+    purpose: All-in-one backend for auth, database, storage, and functions.
+  - name: Authentication
+    technology: Firebase Authentication
+    purpose: Google Sign-In and user session management.
+  - name: Database
+    technology: Cloud Firestore (NoSQL)
+    purpose: Storing user info and accident metadata.
+  - name: File Storage
+    technology: Firebase Storage
+    purpose: Storing user-uploaded photos and generated 3D model files.
+  - name: Serverless Logic
+    technology: Firebase Cloud Functions
+    purpose: Running backend code (e.g., triggering the 3D API) without a server.
+  - name: Web Hosting
+    technology: Firebase Hosting
+    purpose: Hosting the production Flutter web application.
+  - name: 3D API (Example)
+    technology: Meshy.ai or Autodesk ReCap
+    purpose: Photogrammetry - converting 2D photos to a 3D model.
+
+# -----------------------------------------------------------------
+# DATA MODEL (FIRESTORE)
+# -----------------------------------------------------------------
+data_model:
+  collections:
+    - name: preRegisteredUsers
+      description: "Admin's 'whitelist'. Users CANNOT log in unless their email is in this list."
+      document_id: User's Email (e.g., "user@gmail.com")
+      fields:
+        - name: userLanguage
+          type: String
+          example: "'es'"
+        - name: addedByAdmin
+          type: String
+          example: "'admin_uid_here'"
+        - name: dateAdded
+          type: Timestamp
+
+    - name: users
+      description: "Stores public-facing info about confirmed users. Created AFTER successful first login."
+      document_id: Firebase Auth UID (e.g., "gP2e...xYqA3")
+      fields:
+        - name: email
+          type: String
+          example: "'user@gmail.com'"
+        - name: displayName
+          type: String
+          example: "'Jane Doe'"
+        - name: photoURL
+          type: String
+          example: "'google-profile-pic-url.com/img.jpg'"
+        - name: language
+          type: String
+          example: "'es'"
+        - name: role
+          type: String
+          example: "'user'" # (or 'admin')
+
+    - name: accidents
+      description: "Stores all data for a single accident report."
+      document_id: Auto-Generated UID (e.g., "aKj...Bf8G")
+      fields:
+        - name: userId
+          type: String (Reference to users collection)
+          example: "'gP2e...xYqA3'"
+        - name: createdAt
+          type: Timestamp
+          example: "ServerValue.TIMESTAMP"
+        - name: accidentDate
+          type: Timestamp
+          example: "User-selected date"
+        - name: status
+          type: String
+          example: "'processing_model', 'complete'"
+        - name: location
+          type: Map
+          fields:
+            - name: latitude
+              type: Number
+              example: 40.7128
+            - name: longitude
+              type: Number
+              example: -74.0060
+        - name: photoURLs
+          type: Array[String]
+          example: "['...storage.link/photo1.jpg', '...storage.link/photo2.jpg']"
+        - name: modelURL
+          type: String
+          example: "'...storage.link/model.glb'"
