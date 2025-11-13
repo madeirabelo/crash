@@ -1,0 +1,55 @@
+---
+# -----------------------------------------------
+# SPECIFICATION: GIS-Powered Scene (MVP)
+# -----------------------------------------------
+
+projectInfo:
+  name: "GIS-Powered Scene (MVP)"
+  purpose: "Core tool for officers to create, save, and export a basic, scaled accident diagram."
+  coreGoals: [Accuracy, Simplicity]
+
+techStack:
+  frontend: React
+  mappingLayer: Mapbox
+  sketchLayer: Fabric.js
+  backendService: Firebase
+
+backend:
+  service: Firebase (Spark Plan)
+  components:
+    - Hosting
+    - Authentication
+    - Firestore
+    - Storage
+
+userManagement:
+  login: Google Sign-In
+  roles: [User (Officer), Admin (Manual)]
+  approvalWorkflow: "Manual approval by admin via Firebase Console. No in-app admin panel for MVP."
+
+internationalization:
+  enabled: false
+  primaryLanguage: es # Or 'en'. Only one language for MVP.
+
+coreFeatures:
+  - name: "GIS-Powered Scene"
+    description: "Load a Mapbox map as the to-scale background via search."
+  - name: "Simplified 'Smart Objects'"
+    description: "Draggable, rotatable objects. Library limited to MVP."
+    models:
+      - Car
+      - Motorcycle
+      - Truck
+  - name: "'Smart Dimensioning' Tool"
+    description: "Core 'killer feature'. Calculate real-world distance between two clicked points."
+  - name: "Simple Text Tool"
+    description: "Add basic, editable text labels (Replaces Intelligent Components)."
+  - name: "Simple Arrow Tool"
+    description: "Draw basic arrows (Replaces Intelligent Components)."
+
+saveAndExport:
+  mvpWorkflow:
+    - name: "Save Draft"
+      description: "Save editable Fabric.js JSON to Firestore."
+    - name: "Export Image"
+      description: "Browser-side 'Download as PNG' button. (No PDF/Cloud generation)."

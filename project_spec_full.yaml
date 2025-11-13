@@ -1,0 +1,64 @@
+---
+# -----------------------------------------------
+# SPECIFICATION: GIS-Powered Scene (Full Product)
+# -----------------------------------------------
+
+projectInfo:
+  name: "GIS-Powered Scene (GPS) Tool"
+  purpose: "A professional, web-based application for police officers to create accurate, to-scale, and visually clear accident reconstruction diagrams for official reports."
+  coreGoals: [Accuracy, Visuals, Efficiency, Scalability]
+
+techStack:
+  frontend: React
+  mappingLayer: Mapbox
+  sketchLayer: Fabric.js
+  backendService: Firebase
+
+backend:
+  service: Firebase (Spark Plan)
+  components:
+    - name: Firebase Hosting
+      use: "Host the React application."
+    - name: Firebase Authentication
+      use: "Google (Gmail) Sign-In."
+    - name: Firestore Database
+      use: "Store 'users' and 'diagrams' collections."
+    - name: Firebase Storage
+      use: "Store final PNGs and generated PDF reports."
+    - name: Firebase Cloud Functions
+      use: "Secure server-side logic (e.g., user role management)."
+
+userManagement:
+  login: Google Sign-In
+  roles: [User (Officer), Admin]
+  approvalWorkflow: "In-app 'Admin Panel' for admins to approve new users, set roles, and assign languages via a Firebase Cloud Function."
+
+internationalization:
+  enabled: true
+  library: react-i18next
+  languages: [es, en, pt, fr]
+  logic: "App reads 'language' from user's Firestore doc to set UI language."
+
+coreFeatures:
+  - name: "GIS-Powered Scene"
+    description: "Load a Mapbox map as the to-scale background via search."
+  - name: "Scaled 'Smart Objects'"
+    description: "Draggable, rotatable, and scaled vehicle/object icons with 2.5D shadows."
+    models: [Car, Motorcycle, Truck, Pickup, Semi-Trailer, Pedestrian, etc.]
+  - name: "'Smart Dimensioning' Tool"
+    description: "Calculate real-world distance (meters) between two clicked points and draw a professional, grouped dimension line."
+  - name: "'Intelligent Component' Pack"
+    description: "Pre-built, grouped Fabric.js objects for efficiency."
+    components:
+      - "'SENTIDO DE...' (Text + Arrow)"
+      - "'Smart Compass' (Auto-orients to True North)"
+      - "'Impact Zone' (Text + Icon)"
+
+saveAndExport:
+  v1_0:
+    name: "Draft & Finalize"
+    draft: "Save editable Fabric.js JSON to Firestore."
+    finalize: "Save high-resolution PNG to Firebase Storage."
+  v2_0:
+    name: "Cloud-Powered Report Generator"
+    process: "Use a Firebase Cloud Function with a PDF library (PDFKit) to create and save a professional, multi-page PDF report (with headers/footers) to Firebase Storage."
