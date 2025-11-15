@@ -1,0 +1,60 @@
+@import "~leaflet/dist/leaflet.css";
+
+body {
+  margin: 0;
+  font-family: sans-serif;
+  overflow: hidden;
+}
+
+.map-container-wrapper {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+.svg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Allow clicks to pass through to the map */
+  z-index: 1;
+}
+
+.toolbar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background-color: white;
+  padding: 10px;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+  pointer-events: auto; /* Make sure buttons are clickable */
+}
+
+.toolbar button {
+  margin-right: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.auth-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: white;
+  padding: 10px;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.auth-controls span {
+  margin-right: 10px;
+  font-weight: bold;
+}

@@ -1,0 +1,21 @@
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyClxJMidwRzfQAbTVlI2laLV7VrHKGbWRw",
+  authDomain: "crash-gis.firebaseapp.com",
+  projectId: "crash-gis",
+  storageBucket: "crash-gis.firebasestorage.app",
+  messagingSenderId: "641560181314",
+  appId: "1:641560181314:web:407308c5d04267f5b64bdb",
+  measurementId: "G-NSESWBT9KX"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
